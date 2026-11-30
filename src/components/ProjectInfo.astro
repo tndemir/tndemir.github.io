@@ -1,0 +1,50 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  showSummary?: boolean;
+}
+const { project, showSummary = true } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const metadata = [
+  { label: 'Year', value: data.year },
+  { label: 'Institution', value: data.institution },
+].filter(({ value }) => value !== undefined && value !== '');
+const credits = [
+  { label: 'Individual contribution', values: data.contribution ? [data.contribution] : [] },
+  { label: 'Collaborators', values: data.collaborators },
+  { label: 'Credits', values: data.slug === 'harmonic-spheres' ? data.credits : [] },
+].filter(({ values }) => values.length);
+const tags = [
+  { label: 'Tools and technologies', values: data.tools },
+  { label: 'Keywords', values: data.keywords },
+].filter(({ values }) => values.length);
+---
+<div class="project-info prose">
+  <p class="project-category">{data.category === 'research' ? 'Research' : 'Design'}</p>
+  <h1 id="project-title" tabindex="-1" class:list={{ 'project-title-compact': data.detailTitle }}>
+    {data.detailTitle ?? data.title}
+  </h1>
+  {data.detailSubtitle && <p class="project-subtitle">{data.detailSubtitle}</p>}
+  {metadata.length > 0 && (
+    <dl class="project-metadata">
+      {metadata.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+  )}
+  {showSummary && data.description && <p>{data.description}</p>}
+  {project.body?.trim() && <Content />}
+  {credits.map(({ label, values }) => (
+    <section class="project-credit">
+      <h2>{label}</h2>
+      {values.length === 1 ? <p>{values[0]}</p> : <ul>{values.map((value) => <li>{value}</li>)}</ul>}
+    </section>
+  ))}
+  {tags.map(({ label, values }) => (
+    <section class="project-tags">
+      <h2>{label}</h2>
+      <p>{values.join(', ')}</p>
+    </section>
+  ))}
+</div>

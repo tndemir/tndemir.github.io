@@ -1,0 +1,29 @@
+---
+import { mediaPath } from '../lib/paths';
+import { imageDimensions } from '../lib/imageDimensions';
+
+interface Props {
+  slug: string;
+  file: string;
+  alt: string;
+  still?: string;
+  eager?: boolean;
+}
+const { slug, file, alt, still, eager = false } = Astro.props;
+const animated = file.endsWith('.gif');
+const src = mediaPath(slug, file);
+const props = {
+  src, alt, ...await imageDimensions(slug, file),
+  loading: eager ? 'eager' as const : 'lazy' as const,
+  decoding: 'async' as const,
+};
+---
+{animated && still ? (
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset={mediaPath(slug, still)} />
+    <img {...props} />
+  </picture>
+) : (
+  <img {...props} class:list={{ 'motion-image': animated }} />
+)}
+{animated && !still && <span class="motion-placeholder">{alt || 'Animated image'}</span>}

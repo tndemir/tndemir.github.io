@@ -1,0 +1,122 @@
+---
+const { count, item = 'project', autoplay = false } = Astro.props as { count: number; item?: 'project' | 'image'; autoplay?: boolean };
+---
+<div class="featured-controls" data-controls>
+  <button type="button" data-step="-1" aria-label={`Previous ${item}`} disabled>←</button>
+  <span class="secondary" data-count aria-live="polite">1 / {count}</span>
+  <button type="button" data-step="1" aria-label={`Next ${item}`} disabled>→</button>
+  {autoplay && (
+    <button type="button" data-rotation aria-label="Pause slideshow" title="Pause slideshow" hidden>
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+        <path data-pause-icon d="M6 4h2.5v12H6zm5.5 0H14v12h-2.5z"/>
+        <path data-play-icon d="m6 4 10 6-10 6z"/>
+      </svg>
+    </button>
+  )}
+</div>
+
+<script>
+  for (const feature of document.querySelectorAll('[data-slideshow]')) {
+    const controls = feature.querySelector<HTMLElement>('[data-controls]');
+    if (!controls) continue;
+    const slides = [...feature.querySelectorAll<HTMLElement>('[data-slide]')];
+    const count = controls.querySelector<HTMLElement>('[data-count]')!;
+    let current = 0;
+    let rotationTimer = 0;
+    let paused = false;
+    const rotation = controls.querySelector<HTMLButtonElement>('[data-rotation]');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function scheduleRotation() {
+      clearTimeout(rotationTimer);
+      if (!rotation) return;
+      rotation.hidden = reducedMotion.matches;
+      rotation.dataset.paused = String(paused);
+      const label = paused ? 'Play slideshow' : 'Pause slideshow';
+      rotation.setAttribute('aria-label', label);
+      rotation.title = label;
+      const rotating = !paused && !reducedMotion.matches && !document.hidden;
+      count.setAttribute('aria-live', rotating ? 'off' : 'polite');
+      if (!rotating) return;
+      rotationTimer = window.setTimeout(() => {
+        if (!feature.querySelector('.featured-slides:focus-within')) advance(1);
+        scheduleRotation();
+      }, 4000);
+    }
+
+    if (rotation) {
+      rotation.addEventListener('click', () => {
+        paused = !paused;
+        scheduleRotation();
+      });
+      reducedMotion.addEventListener('change', scheduleRotation);
+      document.addEventListener('visibilitychange', scheduleRotation);
+      scheduleRotation();
+    }
+
+    function show(index: number) {
+      current = index;
+      slides.forEach((slide, position) => {
+        const active = position === current;
+        slide.inert = !active;
+        if (active) slide.removeAttribute('aria-hidden');
+        else slide.setAttribute('aria-hidden', 'true');
+        if (active) slide.dataset.active = 'true';
+        else delete slide.dataset.active;
+      });
+      count.textContent = `${current + 1} / ${slides.length}`;
+    }
+
+    function advance(step: number) {
+      show((current + step + slides.length) % slides.length);
+    }
+
+    controls.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        advance(Number(button.dataset.step));
+        scheduleRotation();
+      });
+      button.disabled = false;
+    });
+
+    const viewport = feature.querySelector<HTMLElement>('[data-swipe]');
+    if (!viewport) continue;
+
+    let touchStart: Touch | undefined;
+    viewport.addEventListener('touchstart', (event) => {
+      touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+    }, { passive: true });
+    viewport.addEventListener('touchend', (event) => {
+      const touch = event.changedTouches[0];
+      if (touchStart && touch?.identifier === touchStart.identifier) {
+        const horizontal = touchStart.clientX - touch.clientX;
+        const vertical = touchStart.clientY - touch.clientY;
+        if (Math.abs(horizontal) > Math.max(45, Math.abs(vertical) * 1.5)) {
+          advance(Math.sign(horizontal));
+        }
+      }
+      touchStart = undefined;
+    }, { passive: true });
+
+    let wheelDistance = 0;
+    let wheelHandled = false;
+    let wheelReset = 0;
+    viewport.addEventListener('wheel', (event) => {
+      if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      clearTimeout(wheelReset);
+      wheelReset = window.setTimeout(() => {
+        wheelDistance = 0;
+        wheelHandled = false;
+      }, 180);
+      if (wheelHandled) return;
+      wheelDistance += event.deltaMode === WheelEvent.DOM_DELTA_PIXEL
+        ? event.deltaX
+        : Math.sign(event.deltaX) * 45;
+      if (Math.abs(wheelDistance) >= 45) {
+        advance(Math.sign(wheelDistance));
+        wheelHandled = true;
+      }
+    }, { passive: false });
+  }
+</script>

@@ -1,0 +1,95 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Block = Extract<CollectionEntry<'projects'>['data']['media'][number], { findings: unknown }>;
+const { findings, source }: Block = Astro.props;
+---
+<section class="media-row findings-block" aria-label="Research findings">
+  <h2>Research findings</h2>
+  <div class="findings-grid">
+    {findings.map(({ label, value, description, scale, bars }) => (
+      <div class="finding">
+        <h3>{label}</h3>
+        <p class="finding-value">{value}</p>
+        <p class="finding-description">{description}</p>
+        {bars.length > 0 && (
+          <ul class="finding-bars">
+            {bars.map((bar) => (
+              <li>
+                <span>{bar.label}</span>
+                <span>{bar.display}</span>
+                <span class="finding-track" aria-hidden="true">
+                  <span style={`width: ${Math.min(100, 100 * bar.value / (scale ?? Math.max(1, ...bars.map((entry) => entry.value))))}%`}></span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))}
+  </div>
+  {source && <p class="finding-source">{source}</p>}
+</section>
+
+<style>
+  .findings-block {
+    align-content: start;
+    gap: var(--text-gap);
+  }
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .findings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--text-gap) var(--grid-gap);
+  }
+  .finding {
+    padding-block: var(--text-gap);
+  }
+  h3 {
+    margin: 0 0 0.3rem;
+    font-size: var(--label-size);
+    font-weight: 600;
+  }
+  .finding-value {
+    color: var(--accent-color);
+    font-size: clamp(1.75rem, 3vw, 3rem);
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .finding-description,
+  .finding-source {
+    color: var(--muted-color);
+    font-size: var(--label-size);
+  }
+  .finding-bars {
+    display: grid;
+    gap: var(--small-gap);
+    padding: 0;
+    margin: var(--small-gap) 0 0;
+    list-style: none;
+    font-size: var(--caption-size);
+  }
+  .finding-bars li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--small-gap);
+  }
+  .finding-track {
+    grid-column: 1 / -1;
+    background: color-mix(in srgb, var(--focus-color) 14%, var(--page-color));
+    height: 3px;
+  }
+  .finding-track > span {
+    display: block;
+    height: 100%;
+    background: var(--focus-color);
+  }
+  @media (max-width: 32rem) {
+    .findings-grid { grid-template-columns: 1fr; }
+  }
+</style>

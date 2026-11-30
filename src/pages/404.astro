@@ -1,0 +1,11 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { sitePath } from '../lib/paths';
+---
+<SiteLayout title="Page not found" noindex>
+  <header class="section-header"><h1>Page not found</h1></header>
+  <div class="prose">
+    <p>The requested page could not be found.</p>
+    <p><a href={sitePath()}>Return to Selected Works</a></p>
+  </div>
+</SiteLayout>

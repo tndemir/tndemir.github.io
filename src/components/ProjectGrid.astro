@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { projectPath } from '../lib/paths';
+import ProjectImage from './ProjectImage.astro';
+const { projects } = Astro.props as { projects: CollectionEntry<'projects'>[] };
+---
+{projects.length ? (
+  <ul class="project-grid">
+    {projects.map(({ data }) => (
+      <li>
+        <a class="project-card" href={projectPath(data.slug)}>
+          {data.cover && (
+            <div class:list={['project-thumbnail', { 'diagram-cover': data.cover.treatment === 'diagram' }]}>
+              <ProjectImage slug={data.slug} {...data.cover} alt="" />
+            </div>
+          )}
+          <div class="project-label">
+            <span>{data.title}</span>
+            {data.year !== undefined && <span class="secondary">{data.year}</span>}
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : <p class="secondary">Projects will be added here.</p>}

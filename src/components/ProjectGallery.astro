@@ -1,0 +1,195 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { mediaPath } from '../lib/paths';
+import { imageDimensions } from '../lib/imageDimensions';
+import ProjectImage from './ProjectImage.astro';
+import ProjectFindings from './ProjectFindings.astro';
+import SlideshowControls from './SlideshowControls.astro';
+const { slug, blocks, summary } = Astro.props as {
+  slug: string;
+  blocks: CollectionEntry<'projects'>['data']['media'];
+  summary?: string;
+};
+const posters = new Map(await Promise.all(
+  blocks.flatMap((block) => 'items' in block ? block.items : [])
+    .flatMap((item) => item.type === 'video' && item.poster ? [item.poster] : [])
+    .map(async (poster) => [poster, await imageDimensions(slug, poster)] as const),
+));
+---
+{blocks.length > 0 && (
+  <section class="project-gallery" data-project={slug} aria-label="Project media" tabindex="0">
+    {blocks.map((block, index) => (
+      <div class="gallery-step">
+        {'findings' in block ? (
+        <ProjectFindings {...block} />
+      ) : block.slideshow ? (
+        <div class="media-row gallery-slideshow" data-slideshow>
+          {block.slideshowTitle && (
+            <div class="slideshow-heading">
+              <div>
+                <h2>{block.slideshowTitle}</h2>
+                <p class="secondary">Swipe sideways or use the arrows to browse all {block.items.length} slides.</p>
+              </div>
+              <SlideshowControls count={block.items.length} item="image" />
+            </div>
+          )}
+          <div class="featured-slides" data-swipe={block.slideshowTitle ? true : undefined}>
+            {block.items.map((item, index) => item.type === 'image' && (
+              <figure class="featured-slide" data-slide data-active={index === 0 ? 'true' : undefined}
+                inert={index !== 0} aria-hidden={index === 0 ? undefined : 'true'}>
+                <div class="featured-image feature-frame"><ProjectImage {slug} {...item} /></div>
+                {item.caption && <figcaption class="project-label">{item.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+          {!block.slideshowTitle && <SlideshowControls count={block.items.length} item="image" />}
+        </div>
+      ) : (
+        <div class:list={['media-row', `media-columns-${block.columns}`, { 'project-opening': index === 0 && summary }]}>
+          {block.items.map((item) => (
+            <figure>
+              {item.type === 'image' ? (
+                <>
+                  {item.frame ? (
+                    <div class={item.frame === 'featured' ? 'feature-frame' : 'presentation-frame'}>
+                      <ProjectImage {slug} {...item} eager={index === 0} />
+                    </div>
+                  ) : <ProjectImage {slug} {...item} eager={index === 0} />}
+                  {item.file.endsWith('.gif') && (
+                    <a class="motion-link" href={mediaPath(slug, item.file)}>Open animated GIF</a>
+                  )}
+                </>
+              ) : (
+                <>
+                <video
+                  {...(item.poster && posters.get(item.poster))}
+                  src={mediaPath(slug, item.file)}
+                  poster={item.poster && mediaPath(slug, item.poster)}
+                  aria-label={item.label}
+                  playsinline
+                  muted={item.muted || item.autoplay}
+                  loop={item.loop}
+                  controls
+                  preload="none"
+                  loading="lazy"
+                  data-autoplay={item.autoplay ? 'true' : undefined}
+                >
+                  <a href={mediaPath(slug, item.file)}>Open video</a>
+                </video>
+                {!item.controls && <button type="button" class="video-toggle" hidden>Play video</button>}
+                </>
+              )}
+              {item.caption && <figcaption>{item.caption}</figcaption>}
+            </figure>
+          ))}
+          {index === 0 && summary && (
+            <div class="project-summary">
+              <h2>Project summary</h2>
+              <p>{summary}</p>
+            </div>
+          )}
+        </div>
+        )}
+      </div>
+    ))}
+  </section>
+)}
+
+<script>
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('.project-gallery').forEach((gallery) => {
+    const steps = [...gallery.querySelectorAll<HTMLElement>(':scope > .gallery-step')];
+    let wheelIdle: number | undefined;
+    let wheeling = false;
+    let pending: HTMLElement | undefined;
+
+    function move(direction: number) {
+      const current = pending ?? steps.reduce((nearest, step) =>
+        Math.abs(step.offsetTop - gallery.scrollTop) < Math.abs(nearest.offsetTop - gallery.scrollTop)
+          ? step : nearest,
+      );
+      const top = current.offsetTop;
+      const bottom = top + current.offsetHeight - gallery.clientHeight;
+      if (bottom > top + 2 && !pending) {
+        const position = gallery.scrollTop;
+        if ((direction > 0 && position < bottom - 2) || (direction < 0 && position > top + 2)) {
+          gallery.scrollTo({ top: direction > 0 ? bottom : top, behavior: preference.matches ? 'instant' : 'smooth' });
+          return;
+        }
+      }
+      const slides = [...current.querySelectorAll('[data-slide]')];
+      const active = slides.findIndex((slide) => slide.hasAttribute('data-active'));
+      if (active >= 0 && slides[active + direction]) {
+        current.querySelector<HTMLButtonElement>(`[data-step="${direction}"]`)?.click();
+        return;
+      }
+
+      const next = steps[steps.indexOf(current) + direction];
+      if (!next) return;
+      pending = next;
+      gallery.scrollTo({ top: next.offsetTop, behavior: preference.matches ? 'instant' : 'smooth' });
+    }
+
+    gallery.addEventListener('scrollend', () => { pending = undefined; });
+    gallery.addEventListener('wheel', (event) => {
+      if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      window.clearTimeout(wheelIdle);
+      wheelIdle = window.setTimeout(() => { wheeling = false; }, 150);
+      if (wheeling) return;
+      wheeling = true;
+      move(Math.sign(event.deltaY));
+    }, { passive: false });
+    gallery.addEventListener('keydown', (event) => {
+      if (event.target !== gallery || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(event.key)) return;
+      event.preventDefault();
+      move(event.key.endsWith('Up') || event.shiftKey ? -1 : 1);
+    });
+  });
+
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]')];
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const video = entry.target as HTMLVideoElement;
+      if (preference.matches) continue;
+      if (entry.intersectionRatio >= 0.6 && video.paused) {
+        video.play().catch(() => {});
+      } else if (entry.intersectionRatio < 0.2 && !video.paused) {
+        video.pause();
+      }
+    }
+  }, { threshold: [0.2, 0.6] });
+
+  videos.forEach((video) => observer.observe(video));
+
+  document.querySelectorAll<HTMLButtonElement>('.video-toggle').forEach((button) => {
+    const video = button.previousElementSibling as HTMLVideoElement;
+    const label = video.getAttribute('aria-label');
+    function updateButton() {
+      button.textContent = video.paused ? 'Play video' : 'Pause video';
+      button.setAttribute('aria-label', `${button.textContent}: ${label}`);
+    }
+    button.addEventListener('click', () => {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    });
+    video.addEventListener('play', updateButton);
+    video.addEventListener('pause', updateButton);
+    video.controls = false;
+    updateButton();
+    button.hidden = false;
+  });
+
+  preference.addEventListener('change', () => {
+    for (const video of videos) {
+      if (preference.matches) {
+        observer.unobserve(video);
+        video.pause();
+      } else {
+        observer.observe(video);
+      }
+    }
+  });
+</script>

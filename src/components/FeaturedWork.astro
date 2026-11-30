@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { projectPath } from '../lib/paths';
+import ProjectImage from './ProjectImage.astro';
+import SlideshowControls from './SlideshowControls.astro';
+const { projects } = Astro.props as { projects: CollectionEntry<'projects'>[] };
+---
+<div class="featured" data-featured data-slideshow>
+  <div class="featured-slides">
+    {projects.map(({ data }, index) => data.cover && (
+      <a class="featured-slide" href={projectPath(data.slug)} data-slide
+        data-active={index === 0 ? 'true' : undefined} inert={index !== 0}
+        aria-hidden={index !== 0 ? 'true' : undefined}>
+        <div class:list={['featured-image', 'feature-frame', { 'diagram-cover': data.cover.treatment === 'diagram' }]}>
+          <ProjectImage slug={data.slug} {...data.cover} eager={index === 0} />
+        </div>
+        <div class="project-label">
+          <span>{data.title}</span>
+          {data.year !== undefined && <span class="secondary">{data.year}</span>}
+        </div>
+      </a>
+    ))}
+  </div>
+  {projects.length > 1 && <SlideshowControls count={projects.length} autoplay />}
+</div>

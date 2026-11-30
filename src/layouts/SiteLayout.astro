@@ -1,0 +1,45 @@
+---
+import Sidebar from '../components/Sidebar.astro';
+import { profile } from '../profile';
+import geistRegular from '../styles/fonts/geist-latin-400-normal.woff2?url';
+import geistBold from '../styles/fonts/geist-latin-700-normal.woff2?url';
+import geistBoldExtended from '../styles/fonts/geist-latin-ext-700-normal.woff2?url';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: 'home' | 'research' | 'design' | 'about';
+  noindex?: boolean;
+  detail?: boolean;
+}
+const { title, description = profile.introduction, active, noindex, detail } = Astro.props;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {[geistRegular, geistBold, geistBoldExtended].map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
+    ))}
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && !noindex && <link rel="canonical" href={canonical} />}
+    <title>{title} — {profile.name}</title>
+  </head>
+  <body>
+    <a class="skip-link" href={detail ? '#project-title' : '#main-content'}>Skip to content</a>
+    <div class:list={['site-shell', { 'detail-shell': detail }]}>
+      {detail ? (
+        <Sidebar {active}><slot name="sidebar" /></Sidebar>
+      ) : (
+        <Sidebar {active} />
+      )}
+      <main id="main-content" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ProjectGrid from './ProjectGrid.astro';
+import { getProjects } from '../lib/projects';
+const { category, title } = Astro.props as { category: 'research' | 'design'; title: string };
+const projects = (await getProjects()).filter(({ data }) => data.category === category);
+---
+<SiteLayout {title} active={category}>
+  <header class="section-header"><h1>{title}</h1></header>
+  <div class:list={{ 'research-index': category === 'research' }}>
+    {category === 'design' && projects.length === 0 ? (
+      <p class="secondary">This section is under development.</p>
+    ) : <ProjectGrid {projects} />}
+  </div>
+</SiteLayout>

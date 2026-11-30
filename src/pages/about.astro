@@ -1,0 +1,136 @@
+---
+import { Content } from '../content/about.md';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { profile } from '../profile';
+import { sitePath } from '../lib/paths';
+---
+<SiteLayout title="About / CV" active="about">
+  <h1 class="visually-hidden">About / CV</h1>
+  <div class="prose cv-content">
+    <Content />
+    {profile.cv && <p><a href={sitePath(profile.cv)}>View CV (PDF)</a></p>}
+  </div>
+</SiteLayout>
+
+<script>
+  const switcher = document.querySelector<HTMLButtonElement>('[data-bio-language]');
+  const panels = document.querySelectorAll<HTMLElement>('#about-biography .about-bio');
+
+  if (switcher) {
+    switcher.hidden = false;
+    switcher.addEventListener('click', () => {
+      const language = switcher.lang;
+      for (const panel of panels) {
+        const selected = panel.lang === language;
+        panel.hidden = !selected;
+        panel.toggleAttribute('data-bio-enter', selected);
+      }
+      switcher.lang = language === 'tr' ? 'en' : 'tr';
+      switcher.textContent = language === 'tr' ? 'English' : 'Türkçe';
+    });
+  }
+</script>
+
+<style>
+  @font-face {
+    font-family: 'DM Sans';
+    font-style: italic;
+    font-display: swap;
+    font-weight: 400;
+    src: url(../styles/fonts/dm-sans-latin-ext-400-italic.woff2) format('woff2');
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  }
+
+  @font-face {
+    font-family: 'DM Sans';
+    font-style: italic;
+    font-display: swap;
+    font-weight: 400;
+    src: url(../styles/fonts/dm-sans-latin-400-italic.woff2) format('woff2');
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cv-content :global(h2) {
+    margin-top: var(--section-gap);
+    margin-bottom: var(--text-gap);
+    font-size: clamp(1.375rem, 1.8vw, 1.625rem);
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--accent-color);
+  }
+  .cv-content :global(h2:first-child) { margin-top: 0; }
+  .cv-content :global(.about-bio) {
+    color: #66636d;
+    font-family: 'DM Sans', Arial, sans-serif;
+    font-size: 1.0625rem;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.55;
+  }
+  @media (min-width: 43.001rem) {
+    .cv-content :global(.about-biography) { padding-top: 0.375rem; }
+  }
+  .cv-content :global(.about-bio p + p) { margin-top: var(--text-gap); }
+  .cv-content :global(.bio-language) {
+    display: block;
+    min-width: 4rem;
+    min-height: 1.5rem;
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent-color);
+    font-size: var(--caption-size);
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+  .cv-content :global(.bio-language:hover) { text-decoration: underline; }
+  .cv-content :global(.bio-language + h2) { margin-top: 1.125rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cv-content :global(.about-bio[data-bio-enter]) {
+      animation: bio-fade var(--page-fade) ease-out both;
+    }
+  }
+  @keyframes bio-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .cv-content :global(h3) {
+    margin-bottom: 0;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--ink-color);
+  }
+  .cv-content :global(h4) {
+    margin-bottom: 0;
+    font-size: var(--body-size);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .cv-content > :global(h3 + h4) { margin-top: var(--small-gap); }
+  .cv-content :global(:is(h3, h4) + p) { margin-top: 0.25rem; }
+  .cv-content :global(:is(h3, h4) + p > strong) {
+    font-size: var(--body-size);
+    font-weight: 600;
+  }
+  .cv-content :global(p > em),
+  .cv-content :global(li > em) {
+    display: inline-block;
+    white-space: nowrap;
+    color: var(--muted-color);
+    font-style: normal;
+    font-size: var(--label-size);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
