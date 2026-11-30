@@ -4,7 +4,7 @@ import FeaturedWork from '../components/FeaturedWork.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import { getProjects } from '../lib/projects';
 const projects = await getProjects();
-const featured = projects.filter(({ data }) => data.featured);
+const featured = projects.filter(({ data }) => data.cover);
 ---
 <SiteLayout title="Selected Works" active="home">
   <header class="section-header"><h1>Selected Works</h1></header>

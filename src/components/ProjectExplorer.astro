@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectGrid from './ProjectGrid.astro';
+
+const { projects } = Astro.props as { projects: CollectionEntry<'projects'>[] };
+const topics = [...new Set(projects.flatMap(({ data }) => (data.filterTopics ?? [])))]
+  .sort((a, b) => a.localeCompare(b, 'en'));
+---
+<section data-project-explorer aria-label="Project filters">
+  <div class="project-explorer-controls" data-explorer-controls hidden>
+    <label>
+      <span>Filter by keyword</span>
+      <select data-topic-query>
+        <option value="">All topics</option>
+        {topics.map((topic) => <option value={topic}>{topic}</option>)}
+      </select>
+    </label>
+    <p class="secondary project-result-count" data-result-count role="status"></p>
+  </div>
+  <ProjectGrid {projects} indexed />
+</section>
+
+<script>
+  for (const explorer of document.querySelectorAll<HTMLElement>('[data-project-explorer]')) {
+    const query = explorer.querySelector<HTMLSelectElement>('[data-topic-query]')!;
+    const controls = explorer.querySelector<HTMLElement>('[data-explorer-controls]')!;
+    const count = explorer.querySelector<HTMLElement>('[data-result-count]')!;
+    const cards = [...explorer.querySelectorAll<HTMLElement>('[data-project-topics]')].map((element) => ({
+      element,
+      topics: JSON.parse(element.dataset.projectTopics ?? '[]') as string[],
+    }));
+
+    function refresh() {
+      let matching = 0;
+      for (const card of cards) {
+        const match = !query.value || card.topics.includes(query.value);
+        card.element.hidden = !match;
+        if (match) matching++;
+      }
+      count.textContent = query.value ? matching + (matching === 1 ? ' project found' : ' projects found') : '';
+    }
+
+    controls.hidden = query.options.length <= 1;
+    query.addEventListener('change', refresh);
+    refresh();
+  }
+</script>

@@ -63,10 +63,10 @@ Investigated material-driven self-shaping behaviour through systematic experimen
 **Student Research Assistant** · *June 2026 – September 2026*  
 Contributed to the optimisation of multi-robot fabrication processes for multi-storey timber slab systems, focusing on robotic coordination and fabrication workflows.
 
-### TÜBİTAK – 1001 Research Project (122K268)
+### KUMIO · TÜBİTAK 1001 Research Project (122K268)
 
-**Undergraduate Research Fellow** · *2022 – 2023*  
-Contributed to research on gamified augmented reality for cultural heritage interpretation and developed a toolkit for heritage interfaces. Principal investigator, Prof. Dr. Leman Figen Gül, Istanbul Technical University.
+**Undergraduate Research Fellow** · *2023 (six months)*  
+Conducted a systematic literature review, contributed to concept development, created initial user-kit concepts and drafts, and drafted the paper’s introduction. Principal investigator, Prof. Dr. Leman Figen Gül, Istanbul Technical University.
 
 ### Istanbul Technical University – Virtual Landscape Laboratory
 

@@ -1,15 +1,16 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import ProjectGrid from './ProjectGrid.astro';
+import ProjectExplorer from './ProjectExplorer.astro';
 import { getProjects } from '../lib/projects';
 const { category, title } = Astro.props as { category: 'research' | 'design'; title: string };
-const projects = (await getProjects()).filter(({ data }) => data.category === category);
+const projectYear = (year?: string | number) => Number(String(year ?? '').match(/\b\d{4}\b/)?.[0] ?? 0);
+const projects = (await getProjects())
+  .filter(({ data }) => data.category === category)
+  .sort((a, b) => projectYear(b.data.year) - projectYear(a.data.year));
 ---
 <SiteLayout {title} active={category}>
   <header class="section-header"><h1>{title}</h1></header>
-  <div class:list={{ 'research-index': category === 'research' }}>
-    {category === 'design' && projects.length === 0 ? (
-      <p class="secondary">This section is under development.</p>
-    ) : <ProjectGrid {projects} />}
-  </div>
+{category === 'design' && projects.length === 0 ? (
+  <p class="secondary">This section is under development.</p>
+) : <ProjectExplorer {projects} />}
 </SiteLayout>

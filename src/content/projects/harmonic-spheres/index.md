@@ -4,6 +4,7 @@ slug: harmonic-spheres
 detailTitle: Harmonic Spheres
 detailSubtitle: Multi-Objective Optimization of a Passive Subwoofer
 category: research
+filterTopics: ["Computational Design","Material Systems"]
 year: 2026
 institution: "University of Stuttgart · ICD/CA"
 featured: true

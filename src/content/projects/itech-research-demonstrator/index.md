@@ -2,6 +2,7 @@
 title: ITECH Research Demonstrator
 slug: itech-research-demonstrator
 category: research
+filterTopics: ["Robotics","Fabrication"]
 year: 2026
 institution: University of Stuttgart · ICD / ITKE
 featured: true

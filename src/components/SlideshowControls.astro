@@ -39,9 +39,9 @@ const { count, item = 'project', autoplay = false } = Astro.props as { count: nu
       count.setAttribute('aria-live', rotating ? 'off' : 'polite');
       if (!rotating) return;
       rotationTimer = window.setTimeout(() => {
-        if (!feature.querySelector('.featured-slides:focus-within')) advance(1);
+        if (feature.getClientRects().length && !feature.querySelector('.featured-slides:focus-within')) advance(1);
         scheduleRotation();
-      }, 4000);
+      }, 2800);
     }
 
     if (rotation) {

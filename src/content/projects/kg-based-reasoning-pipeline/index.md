@@ -2,6 +2,7 @@
 title: KG-Based Reasoning Pipeline for Explainable Robotic Disassembly Planning
 slug: kg-based-reasoning-pipeline
 category: research
+filterTopics: ["Robotics","Computational Design"]
 year: 2026
 institution: University of Stuttgart
 featured: true

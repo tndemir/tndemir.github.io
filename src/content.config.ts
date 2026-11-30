@@ -57,8 +57,13 @@ const projects = defineCollection({
     year: z.union([z.number().int(), text]).optional(),
     institution: text.optional(),
     keywords: z.array(text).default([]),
+    filterTopics: z.array(text).default([]),
     tools: z.array(text).default([]),
     cover: image.extend({ treatment: z.literal('diagram').optional() }).optional(),
+    linkedinVideo: z.object({
+      source: z.string().url(),
+      url: z.string().url(),
+    }).optional(),
     featured: z.boolean().default(false),
     order: z.number().int().default(100),
     description: text.optional(),
@@ -69,6 +74,7 @@ const projects = defineCollection({
       columns: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
       slideshow: z.boolean().optional(),
       slideshowTitle: text.optional(),
+      takeaway: text.optional(),
       items: z.array(media).min(1),
     }).refine(({ slideshow, items }) =>
       !slideshow || (items.length > 1 && items.every((item) => item.type === 'image')), {

@@ -45,7 +45,7 @@ const posters = new Map(await Promise.all(
           {!block.slideshowTitle && <SlideshowControls count={block.items.length} item="image" />}
         </div>
       ) : (
-        <div class:list={['media-row', `media-columns-${block.columns}`, { 'project-opening': index === 0 && summary }]}>
+        <div class:list={['media-row', `media-columns-${block.columns}`, { 'project-opening': index === 0 && summary, 'media-with-takeaway': block.takeaway }]}>
           {block.items.map((item) => (
             <figure>
               {item.type === 'image' ? (
@@ -82,6 +82,12 @@ const posters = new Map(await Promise.all(
               {item.caption && <figcaption>{item.caption}</figcaption>}
             </figure>
           ))}
+          {block.takeaway && (
+            <div class="project-summary">
+              <h2>Main takeaway</h2>
+              <p>{block.takeaway}</p>
+            </div>
+          )}
           {index === 0 && summary && (
             <div class="project-summary">
               <h2>Project summary</h2>

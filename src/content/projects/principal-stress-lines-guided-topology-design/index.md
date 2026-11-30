@@ -2,6 +2,7 @@
 title: "Principal Stress Lines-Guided Topology Design"
 slug: "principal-stress-lines-guided-topology-design"
 category: "research"
+filterTopics: ["Computational Design","Fabrication"]
 year: 2026
 institution: "University of Stuttgart"
 featured: true

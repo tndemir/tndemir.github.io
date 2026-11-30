@@ -2,12 +2,14 @@
 import type { CollectionEntry } from 'astro:content';
 import { projectPath } from '../lib/paths';
 import ProjectImage from './ProjectImage.astro';
-const { projects } = Astro.props as { projects: CollectionEntry<'projects'>[] };
+const { projects, indexed = false } = Astro.props as { projects: CollectionEntry<'projects'>[]; indexed?: boolean };
 ---
 {projects.length ? (
   <ul class="project-grid">
     {projects.map(({ data }) => (
-      <li>
+      <li
+        data-project-topics={indexed ? JSON.stringify(data.filterTopics) : undefined}
+      >
         <a class="project-card" href={projectPath(data.slug)}>
           {data.cover && (
             <div class:list={['project-thumbnail', { 'diagram-cover': data.cover.treatment === 'diagram' }]}>

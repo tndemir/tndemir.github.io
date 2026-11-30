@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props as { project: CollectionEntry<'projects'> };
 const { data } = project;
-const blocks: typeof data.media = data.media.length || !data.cover ? data.media : [
+const blocks: typeof data.media = data.media.length || !data.cover || data.linkedinVideo ? data.media : [
   { columns: 1, items: [{ type: 'image', ...data.cover }] },
 ];
 const hasMedia = blocks.length > 0;
@@ -22,12 +22,20 @@ const opening = blocks[0];
 const summary = opening && 'items' in opening && !opening.slideshow &&
   opening.items.length === 1 && opening.items[0]?.type === 'image' ? data.description : undefined;
 ---
-<SiteLayout title={data.title} description={data.description} detail={hasMedia}>
+<SiteLayout title={data.title} description={data.description} detail={hasMedia || Boolean(data.linkedinVideo)}>
   <Fragment slot="sidebar">
     <ProjectInfo {project} showSummary={!summary} />
   </Fragment>
   {hasMedia ? (
     <ProjectGallery slug={data.slug} {blocks} {summary} />
+  ) : data.linkedinVideo ? (
+    <section class="project-external-video" aria-label="Project video">
+      <video controls playsinline preload="metadata" aria-label="KUMIO project video">
+        <source src={data.linkedinVideo.source} type="video/mp4" />
+        <a href={data.linkedinVideo.url}>Watch the project video on LinkedIn</a>
+      </video>
+      <p><a href={data.linkedinVideo.url}>Watch the project video on LinkedIn</a></p>
+    </section>
   ) : (
     <ProjectInfo {project} />
   )}

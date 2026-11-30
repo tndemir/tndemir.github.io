@@ -2,6 +2,7 @@
 title: "C.U.R.E. — Collaborative UR–KUKA Resin Extrusion for Metal Bonding"
 slug: "cure-collaborative-robotic-fabrication"
 category: "research"
+filterTopics: ["Robotics","Fabrication"]
 year: 2026
 institution: "University of Stuttgart · ICD"
 featured: true

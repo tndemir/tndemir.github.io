@@ -2,6 +2,7 @@
 title: "Hybrid Hygro-Fiber Pavilion"
 slug: "hybrid-hygro-fiber-pavilion"
 category: "research"
+filterTopics: ["Robotics","Material Systems","Fabrication"]
 year: 2026
 institution: "University of Stuttgart"
 featured: true

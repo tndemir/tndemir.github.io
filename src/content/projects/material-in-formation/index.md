@@ -4,6 +4,7 @@ slug: material-in-formation
 detailTitle: Material In-Formation
 detailSubtitle: Predicting Curvature in Self-Shaping Timber Bilayers with Agent-Based Modelling
 category: research
+filterTopics: ["Material Systems","Computational Design"]
 year: 2026
 institution: "University of Stuttgart · ICD"
 featured: true
